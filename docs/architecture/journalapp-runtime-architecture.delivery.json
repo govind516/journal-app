@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2b6fbe57-a622-431a-a164-5d9ed6e3cbbd",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/govindgupta/Projects/journalApp/docs/architecture/journalapp-runtime-architecture.json",
+  "output": "/Users/govindgupta/Projects/journalApp/docs/architecture/journalapp-runtime-architecture.html",
+  "specification": {
+    "sha256": "81e679a026e395527e727a80d18cb540c4ec5ca2f3824b356108832650c053bb",
+    "bytes": 13633
+  },
+  "artifact": {
+    "sha256": "e77ddfac3c6b22003d46fa3cb17c3d5dd6a0dec296e4d043135702a020c2d054",
+    "bytes": 781737
+  }
+}

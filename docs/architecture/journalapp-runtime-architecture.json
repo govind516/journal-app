@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "JournalApp Runtime Architecture",
+    "output": "docs/architecture/journalapp-runtime-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/govind516/journalApp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a694b072c4b4a7a226b9a2ab2bc40bdb7d849729"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "Signed-in reader",
+      "tag": "journal_session cookie",
+      "pos": [
+        45,
+        110
+      ],
+      "size": [
+        160,
+        72
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/lib/api.ts",
+          "line": 15,
+          "end_line": 20,
+          "label": "credentials: include"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/filter/SessionAuthFilter.java",
+          "line": 31,
+          "end_line": 31,
+          "label": "SESSION_COOKIE"
+        }
+      ]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Vite 5 - react-router 6",
+      "tag": "lazy route table",
+      "pos": [
+        305,
+        110
+      ],
+      "size": [
+        190,
+        72
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/App.tsx",
+          "line": 41,
+          "end_line": 52,
+          "label": "ProtectedRoute /app routes"
+        },
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 15,
+          "end_line": 19,
+          "label": "Query + Router providers"
+        }
+      ]
+    },
+    {
+      "id": "apiclient",
+      "type": "frontend",
+      "label": "API Client + Query Cache",
+      "sublabel": "api.ts - TanStack Query",
+      "tag": "credentials: include",
+      "pos": [
+        595,
+        110
+      ],
+      "size": [
+        185,
+        72
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/lib/api.ts",
+          "line": 3,
+          "end_line": 3,
+          "label": "VITE_API_BASE_URL"
+        },
+        {
+          "path": "frontend/src/lib/queryClient.ts",
+          "line": 4,
+          "end_line": 14,
+          "label": "QueryClient + offline placeholder"
+        }
+      ]
+    },
+    {
+      "id": "browserstore",
+      "type": "frontend",
+      "label": "Browser Storage",
+      "sublabel": "cache - queue - drafts",
+      "tag": "localStorage",
+      "pos": [
+        305,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/lib/offlineCache.ts",
+          "line": 8,
+          "end_line": 8,
+          "label": "7-day read TTL"
+        },
+        {
+          "path": "frontend/src/lib/syncQueue.ts",
+          "line": 67,
+          "end_line": 113,
+          "label": "flushQueue conflict-safe replay"
+        },
+        {
+          "path": "frontend/src/lib/drafts.ts",
+          "line": 30,
+          "end_line": 34,
+          "label": "saveDraft"
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "type": "security",
+      "label": "Servlet Filter Chain",
+      "sublabel": "4 OncePerRequestFilter",
+      "tag": "session - CSRF - rate limit",
+      "pos": [
+        595,
+        380
+      ],
+      "size": [
+        185,
+        72
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/filter/SessionAuthFilter.java",
+          "line": 42,
+          "end_line": 69,
+          "label": "cookie -> CurrentUserHolder"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/filter/CsrfProtectionFilter.java",
+          "line": 32,
+          "end_line": 33,
+          "label": "origin allowlist for mutations"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/filter/AuthRateLimitFilter.java",
+          "line": 37,
+          "end_line": 38,
+          "label": "login/signup only"
+        }
+      ]
+    },
+    {
+      "id": "controllers",
+      "type": "backend",
+      "label": "REST Controllers",
+      "sublabel": "11 controllers under /api",
+      "tag": "requireUser()",
+      "pos": [
+        880,
+        380
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/controller/EntryController.java",
+          "line": 12,
+          "end_line": 35,
+          "label": "/api/entries CRUD"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/controller/AuthController.java",
+          "line": 20,
+          "end_line": 20,
+          "label": "/api/auth"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/util/CurrentUserHolder.java",
+          "line": 31,
+          "end_line": 37,
+          "label": "401 gate"
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Service Layer",
+      "sublabel": "Auth - Entry - Insights - Import",
+      "tag": "@Transactional",
+      "pos": [
+        1155,
+        380
+      ],
+      "size": [
+        170,
+        72
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/service/EntryService.java",
+          "line": 68,
+          "end_line": 96,
+          "label": "saveByDate validation + upsert"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/AuthService.java",
+          "line": 87,
+          "end_line": 101,
+          "label": "startSession mints token"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/PasswordService.java",
+          "line": 18,
+          "end_line": 18,
+          "label": "PBKDF2 210k iterations"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL 16",
+      "sublabel": "journaldb - sessions + entries",
+      "tag": "Flyway V1-V2 - ddl-auto=validate",
+      "pos": [
+        1425,
+        380
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/resources/db/migration/V1__initial_schema.sql",
+          "line": 42,
+          "end_line": 57,
+          "label": "entries + entry_tags"
+        },
+        {
+          "path": "compose.yml",
+          "line": 19,
+          "end_line": 30,
+          "label": "postgres:16-alpine service"
+        },
+        {
+          "path": "backend/src/main/resources/application.properties",
+          "line": 12,
+          "end_line": 12,
+          "label": "ddl-auto=validate"
+        }
+      ]
+    },
+    {
+      "id": "reminders",
+      "type": "backend",
+      "label": "Reminder Scheduler",
+      "sublabel": "runs every 10 minutes",
+      "tag": "HMAC unsubscribe link",
+      "pos": [
+        1155,
+        560
+      ],
+      "size": [
+        175,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/service/ReminderService.java",
+          "line": 87,
+          "end_line": 88,
+          "label": "@Scheduled fixedDelay"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/ReminderService.java",
+          "line": 59,
+          "end_line": 69,
+          "label": "signing secret required in prod"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "type": "backend",
+      "label": "Local Ask Engine",
+      "sublabel": "TextSearch + ReflectionProvider",
+      "tag": "no LLM call",
+      "pos": [
+        880,
+        560
+      ],
+      "size": [
+        175,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/ai/LocalReflectionProvider.java",
+          "line": 28,
+          "end_line": 28,
+          "label": "@ConditionalOnProperty local"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/ai/ReflectionProvider.java",
+          "line": 15,
+          "end_line": 15,
+          "label": "provider interface"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/AskService.java",
+          "line": 22,
+          "end_line": 42,
+          "label": "provider selection"
+        }
+      ]
+    },
+    {
+      "id": "brevo",
+      "type": "external",
+      "label": "Brevo",
+      "sublabel": "SMTP API - reminder email",
+      "tag": "BREVO_API_KEY",
+      "pos": [
+        1155,
+        740
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/journal/service/BrevoClient.java",
+          "line": 22,
+          "end_line": 22,
+          "label": "SMTP API endpoint"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/BrevoClient.java",
+          "line": 45,
+          "end_line": 47,
+          "label": "api-key header"
+        },
+        {
+          "path": "backend/src/main/java/com/journal/service/ReminderService.java",
+          "line": 125,
+          "end_line": 125,
+          "label": "brevo.send call"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Browser trust zone - untrusted client input",
+      "wraps": [
+        "browser",
+        "spa",
+        "apiclient",
+        "browserstore"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Spring Boot 3.3 runtime :8000 (Render)",
+      "wraps": [
+        "filters",
+        "controllers",
+        "services",
+        "ai",
+        "reminders"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Session boundary - journal_session httpOnly cookie, 30d TTL + 12h idle",
+      "wraps": [
+        "filters",
+        "controllers"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Data tier - Supabase Postgres (session pooler)",
+      "wraps": [
+        "postgres"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "open-app",
+      "from": "browser",
+      "to": "spa",
+      "label": "HTTPS 443"
+    },
+    {
+      "id": "page-hooks",
+      "from": "spa",
+      "to": "apiclient",
+      "label": "fetch hooks"
+    },
+    {
+      "id": "persist-offline",
+      "from": "apiclient",
+      "to": "browserstore",
+      "variant": "dashed"
+    },
+    {
+      "id": "primary-request",
+      "from": "apiclient",
+      "to": "filters",
+      "label": "PUT /api/entries",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "auth-gate",
+      "from": "filters",
+      "to": "controllers",
+      "label": "requireUser",
+      "variant": "security"
+    },
+    {
+      "id": "validated-dto",
+      "from": "controllers",
+      "to": "services",
+      "label": "validated"
+    },
+    {
+      "id": "jdbc-sql",
+      "from": "services",
+      "to": "postgres",
+      "label": "JDBC SQL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ask-provider",
+      "from": "services",
+      "to": "ai",
+      "label": "TextSearch rank",
+      "variant": "dashed"
+    },
+    {
+      "id": "reminder-tick",
+      "from": "services",
+      "to": "reminders",
+      "label": "@Scheduled"
+    },
+    {
+      "id": "send-email",
+      "from": "reminders",
+      "to": "brevo",
+      "label": "SMTP API",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Frontend (React 18 + Vite 5)",
+      "items": [
+        "SPA served by nginx :80 in Docker, by Vercel rewrites in prod; Vite dev proxy /api to :8000",
+        "Every call goes through src/lib/api.ts as /api/* with credentials: include - no token is ever stored in JS",
+        "Local-first: 7-day read cache, journal-write-queue replay, per-date drafts; PIN lock is device-local only",
+        "ProtectedRoute gates /app on GET /api/auth/me; logout clears the query cache"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Backend runtime (Spring Boot 3.3.4, Java 21)",
+      "items": [
+        "Primary path: autosave PUT /api/entries/date/{entryDate}, debounced 850 ms, then invalidate today/entries/insights",
+        "Filter order: security headers, auth rate limit (login/signup only), CSRF origin check, session auth",
+        "Auth is a DB-backed opaque session, not JWT: 32-byte SecureRandom token, 30-day absolute + 12h idle, max 5 per user",
+        "SessionAuthFilter never rejects; controllers call CurrentUserHolder.requireUser() which raises 401"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust boundaries",
+      "items": [
+        "Client is untrusted: CSRF filter rejects mutations whose Origin/Referer is outside the allowlist (Lax in dev, None + Secure in prod)",
+        "Rate limit: login 10/min by IP and by normalised email, signup 10/hour by IP; X-Forwarded-For trusted only when app.trust-proxy=true",
+        "Passwords are PBKDF2-HMAC-SHA256, 210k iterations, 16-byte salt, constant-time compare, with dummy-hash timing ballast",
+        "Unsubscribe is authorised by an HMAC token, not a session - prod refuses to boot without REMINDER_SIGNING_SECRET"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Data, jobs and external calls",
+      "items": [
+        "Postgres is the only store (ADR-002/003): Flyway owns the schema, Hibernate only validates; no Redis, Kafka or second database",
+        "Daily purge removes expired sessions; reminders claim one row per user per local date in sent_reminders",
+        "Brevo is the only outbound integration; Sentry reports are scrubbed of content, tokens and user identity",
+        "The Ask feature is local retrieval over the user's own entries - no model endpoint, key or network call"
+      ]
+    }
+  ]
+}
